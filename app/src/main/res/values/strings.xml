@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">BallotCipher</string>
+    <string name="hello_world">Hello world!</string>
+	<string name="background_title">Change background colour</string> 
+	<string name="toast_title">Show toast message</string>
+
+</resources>
