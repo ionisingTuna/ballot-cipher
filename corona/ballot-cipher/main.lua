@@ -8,7 +8,12 @@
 display.setStatusBar( display.HiddenStatusBar )
 local widget = require('widget')
 
-local answers = { "alpha", "beta", "charlie", "delta", "echo", "foxtrot", }
+local answers = {}
+local function printanswers()
+  for i=1,#answers do
+    display.newText(answers[i],display.contentCenterX,200 + (i*50),native.systemFont,20)
+  end
+end
 
 local title = display.newText("Enter Your Queston", display.contentCenterX, 00, native.systemFont, 16)
 local question_text = display.newText("", display.contentCenterX, 75, native.systemFont, 16)
@@ -94,6 +99,12 @@ local function onQuestionSubmit( event )
   end
   return true
 end
+local function onAnswerSubmit( event )
+  if event.phase == "ended" then
+    table.insert(answers, answerField.text)
+    printanswers()
+  end
+end
 
 local function reloadTable( event )
   myList:deleteAllRows()
@@ -107,16 +118,16 @@ reloadBar:addEventListener( "tap", reloadTable )
 
 local q_submit_btn = widget.newButton
 {
-  left = 160,
-  top = 350,
+  left = display.contentCenterX - 100,
+  top = 75,
   id = "submit_btn",
   label = "Submit",
   onEvent = onQuestionSubmit
 }
 local a_submit_btn = widget.newButton
 {
-  left = 160,
-  top = 350,
+  left = display.contentCenterX - 100,
+  top = 250,
   id = "a_submit_btn",
   label = "Submit",
   onEvent = onAnswerSubmit
@@ -152,3 +163,6 @@ answerField.text = ""
 answerField.isSecure = true
 answerField:setTextColor( 0.4, 0.4, 0.8 )
 answerField:addEventListener( "userInput", onPassword )
+
+
+display.remove(myList)
