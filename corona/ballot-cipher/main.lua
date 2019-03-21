@@ -9,10 +9,13 @@ display.setStatusBar( display.HiddenStatusBar )
 local widget = require('widget')
 
 local answers = {}
+answers[1] = { name="test", phone = "test123" }
 local function printanswers()
-  for i=1,#answers do
-    display.newText(answers[i],display.contentCenterX,200 + (i*50),native.systemFont,20)
+  local t = { }
+  for k, v in ipairs(answers) do
+    t[#t+1] = tostring(v)
   end
+    grp = display.newText(table.concat(t, "\n"),display.contentCenterX,200 + (50),native.systemFont,20)
 end
 
 local title = display.newText("Enter Your Queston", display.contentCenterX, 00, native.systemFont, 16)
@@ -102,6 +105,11 @@ end
 local function onAnswerSubmit( event )
   if event.phase == "ended" then
     table.insert(answers, answerField.text)
+    if answers[answerField.text] == nil then
+      answers[answerField.text] = 0
+    else
+      answers[answerField.text] = answers[answerField.text] + 1
+    end
     printanswers()
   end
 end
