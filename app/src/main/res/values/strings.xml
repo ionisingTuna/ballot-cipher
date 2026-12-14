@@ -1,9 +1,27 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <string name="app_name">BallotCipher</string>
-    <string name="hello_world">Hello world!</string>
-	<string name="background_title">Change background colour</string> 
-	<string name="toast_title">Show toast message</string>
-
+    <string name="app_name">Ballot Cipher</string>
+    <string name="setup_intro">Set up a poll, then pass this phone around. Results show totals only.</string>
+    <string name="question_hint">Poll question</string>
+    <string name="option_hint">Add a choice</string>
+    <string name="add">Add</string>
+    <string name="voters_hint">Number of voters</string>
+    <string name="start">Start voting</string>
+    <string name="empty_options">Added choices will appear here. Tap a choice to remove it.</string>
+    <string name="option_error">Enter a new choice (up to 20 different choices).</string>
+    <string name="question_error">Enter a question.</string>
+    <string name="voter_error">Use a number between 1 and 100.</string>
+    <string name="minimum_options">Add at least two choices.</string>
+    <string name="progress">Vote %1$d of %2$d</string>
+    <string name="voting_status">%1$s\n%2$s</string>
+    <string name="pass_phone">Pass the phone to the next voter, then tap Ready.</string>
+    <string name="ready">Ready</string>
+    <string name="cast">Cast vote</string>
+    <string name="choose">Choose an option.</string>
+    <string name="results">Results</string>
+    <string name="new_poll">New poll</string>
+    <string name="result_row">%1$s: %2$d</string>
+    <string name="remove_title">Remove this choice?</string>
+    <string name="remove">Remove</string>
+    <string name="cancel_poll">Discard this poll?</string>
+    <string name="discard">Discard</string>
 </resources>

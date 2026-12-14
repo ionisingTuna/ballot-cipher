@@ -1,42 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout
-	xmlns:android="http://schemas.android.com/apk/res/android"
-	android:id="@+id/rlCanvas"
-	android:layout_width="match_parent"
-	android:layout_height="match_parent"
-	android:gravity="center">
-
-	<EditText
-		android:id="@+id/questionEdit"
-		android:layout_height="wrap_content"
-		android:layout_width="wrap_content"
-		android:ems="10"
-		android:hint="Enter question"/>
-
-	<TextView
-		android:id="@+id/questionText"
-		android:layout_height="wrap_content"
-		android:textAppearance="?android:attr/textAppearanceLarge"
-		android:layout_width="wrap_content"
-		android:text=""
-		android:layout_gravity="center_horizontal"
-		android:padding="10dp"
-		android:layout_below="@id/questionEdit"
-		android:layout_centerHorizontal="true"/>
-
-	<EditText
-		android:id="@+id/nameEdit"
-		android:layout_height="wrap_content"
-		android:layout_width="wrap_content"
-		android:ems="10"
-		android:hint="Enter player names"
-		android:layout_below="@id/questionText"/>
-
-	<ListView
-		android:id="@+id/nameList"
-		android:layout_width="fill_parent"
-		android:layout_height="fill_parent"
-		android:layout_below="@id/nameEdit"/>
-
-</RelativeLayout>
-
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="20dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/app_name" android:textAppearance="?android:attr/textAppearanceLarge" />
+    <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingTop="8dp" android:paddingBottom="8dp" android:accessibilityLiveRegion="polite" />
+    <LinearLayout android:id="@+id/setup" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <EditText android:id="@+id/questionEdit" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="@string/question_hint" android:inputType="textCapSentences|textNoSuggestions" android:maxLength="120"
+            android:importantForAutofill="no" android:saveEnabled="false" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <EditText android:id="@+id/nameEdit" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:hint="@string/option_hint" android:inputType="textCapSentences|textNoSuggestions" android:imeOptions="actionDone"
+                android:maxLength="60" android:importantForAutofill="no" android:saveEnabled="false" />
+            <Button android:id="@+id/add" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/add" />
+        </LinearLayout>
+        <EditText android:id="@+id/voters" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:importantForAutofill="no" android:hint="@string/voters_hint" android:inputType="number" android:maxLength="3" android:saveEnabled="false" />
+    </LinearLayout>
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingTop="8dp" android:text="@string/empty_options" />
+    <ListView android:id="@+id/nameList" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:saveEnabled="false" />
+    <Button android:id="@+id/primary" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <Button android:id="@+id/cancelPoll" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/discard" android:visibility="gone" />
+</LinearLayout>
