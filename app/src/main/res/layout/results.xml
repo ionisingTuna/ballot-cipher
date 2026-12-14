@@ -1,24 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout
-	xmlns:android="http://schemas.android.com/apk/res/android"
-	android:layout_width="fill_parent"
-	android:layout_height="fill_parent"
-	android:orientation="vertical">
-
-	<TextView
-		android:id="@+id/mainText"
-		android:layout_height="wrap_content"
-		android:textAppearance="?android:attr/textAppearanceLarge"
-		android:layout_width="wrap_content"
-		android:text="Results"
-		android:padding="10dp"
-		android:layout_centerHorizontal="true"/>
-
-	<ListView
-		android:layout_height="wrap_content"
-		android:layout_width="wrap_content"
-		android:id="@+id/resultListView"
-		android:layout_below="@id/mainText"/>
-
-</RelativeLayout>
-
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="20dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/results" android:textAppearance="?android:attr/textAppearanceLarge" />
+    <TextView android:id="@+id/resultQuestion" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingTop="8dp" android:paddingBottom="8dp" />
+    <ListView android:id="@+id/resultListView" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" />
+    <Button android:id="@+id/newPoll" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/new_poll" />
+</LinearLayout>
