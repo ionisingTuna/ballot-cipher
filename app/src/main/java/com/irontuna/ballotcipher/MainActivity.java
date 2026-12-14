@@ -1,168 +1,195 @@
 package com.irontuna.ballotcipher;
 
-import android.app.*;
-import android.os.*;
-import java.util.*;
-import android.content.*;
-import android.content.SharedPreferences.Editor;
-
-import android.view.View.*;
-import android.view.*;
-
-import android.widget.AdapterView.*;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
-import android.widget.*;
-import android.view.inputmethod.*;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ListView;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.util.ArrayList;
 
+public class MainActivity extends Activity {
+    static final String QUESTION = "question";
+    static final String OPTIONS = "options";
+    static final String COUNTS = "counts";
 
+    private Poll poll;
+    private boolean ready;
+    private String question;
+    private View setup;
+    private View empty;
+    private EditText questionInput;
+    private EditText optionInput;
+    private EditText voterInput;
+    private TextView status;
+    private Button primary;
+    private ListView choices;
 
+    private static final class Session {
+        final Poll poll;
+        final String question;
+        final String optionDraft;
+        final String voterDraft;
 
-public class MainActivity extends Activity 
-{
-	public static final String EXTRA_MESSAGE = "com.mangomonkeysoftware.android.message";
-	private ArrayAdapter<String> listAdapter ;
-  	private int index;
-	private int voteCount;
-	
-	//SharedPreferences prefs=this.getSharedPreferences("yourPrefsKey",Context.MODE_PRIVATE);
-	//Editor edit=prefs.edit();
-	
-    @Override
-    protected void onCreate(Bundle savedInstanceState)
-    {
-        super.onCreate(savedInstanceState);
+        Session(Poll poll, String question, String optionDraft, String voterDraft) {
+            this.poll = poll;
+            this.question = question;
+            this.optionDraft = optionDraft;
+            this.voterDraft = voterDraft;
+        }
+    }
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         setContentView(R.layout.main);
+        applyInsets(findViewById(R.id.root));
+        setup = findViewById(R.id.setup);
+        empty = findViewById(R.id.empty);
+        questionInput = findViewById(R.id.questionEdit);
+        optionInput = findViewById(R.id.nameEdit);
+        voterInput = findViewById(R.id.voters);
+        status = findViewById(R.id.status);
+        primary = findViewById(R.id.primary);
+        choices = findViewById(R.id.nameList);
+        Session previous = (Session) getLastNonConfigurationInstance();
+        poll = previous == null ? new Poll() : previous.poll;
+        if (previous != null) {
+            question = previous.question;
+            questionInput.setText(question);
+            optionInput.setText(previous.optionDraft);
+            voterInput.setText(previous.voterDraft);
+        }
+        findViewById(R.id.add).setOnClickListener(v -> addChoice());
+        optionInput.setOnEditorActionListener((v, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_DONE) return false;
+            addChoice();
+            return true;
+        });
+        choices.setOnItemClickListener((parent, view, index, id) -> {
+            if (poll.started()) return;
+            new AlertDialog.Builder(this).setTitle(R.string.remove_title)
+                .setMessage(poll.options().get(index))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.remove, (d, w) -> {
+                    poll.remove(index);
+                    render();
+                }).show();
+        });
+        primary.setOnClickListener(v -> advance());
+        findViewById(R.id.cancelPoll).setOnClickListener(v -> discard());
+        render();
+    }
 
-		final RelativeLayout rlCanvas = (RelativeLayout) findViewById(R.id.rlCanvas);
-		final ListView nameList = (ListView) findViewById(R.id.nameList);
-		final EditText nameEdit = (EditText) findViewById(R.id.nameEdit);
-		final EditText questionEdit = (EditText) findViewById(R.id.questionEdit);
-		final TextView questionText = (TextView) findViewById(R.id.questionText);
-		final ArrayList<String> vote = new ArrayList<String>();
-		String[] nameS = new String[] {  };  
+    @Override public Object onRetainNonConfigurationInstance() {
+        return new Session(poll, poll.started() ? question : questionInput.getText().toString(),
+            optionInput.getText().toString(), voterInput.getText().toString());
+    }
 
-		questionEdit.setOnKeyListener(new OnKeyListener() {
-				@Override
-				public boolean onKey(View v, int KeyCode, KeyEvent event)
-				{
-					if (KeyCode == 66 && event.getAction() == KeyEvent.ACTION_UP)
-					{
-						questionText.setText("Question: " + questionEdit.getText().toString());
-						rlCanvas.removeView(questionEdit);
-					}
-					return false;
-				}
-			});
+    static void applyInsets(View root) {
+        final int left = root.getPaddingLeft(), top = root.getPaddingTop();
+        final int right = root.getPaddingRight(), bottom = root.getPaddingBottom();
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets safe = insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                    | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
+                v.setPadding(left + safe.left, top + safe.top, right + safe.right, bottom + safe.bottom);
+            }
+            return insets;
+        });
+    }
 
-		nameEdit.setOnKeyListener(new OnKeyListener() {
-				@Override
-				public boolean onKey(View v, int KeyCode, KeyEvent event)
-				{
-					if (KeyCode == 66 && event.getAction() == KeyEvent.ACTION_UP)
-					{
-						String name = nameEdit.getText().toString();
-						listAdapter.add(name);
-						nameEdit.setText("");
-					}
-					return false;
-				}
-			});
-			
-		//final Set<String> set = prefs.getStringSet("yourPrefsKey", null);
-		final ArrayList<String> nameListArray=new ArrayList<String>(); //(set);
-		nameListArray.addAll(Arrays.asList(nameS));
-		listAdapter = new ArrayAdapter<String>(this, R.layout.simplerow, nameListArray);
-		nameList.setAdapter(listAdapter);
-		nameList.setOnItemClickListener(new OnItemClickListener() {
+    private void addChoice() {
+        if (!poll.add(optionInput.getText().toString())) {
+            optionInput.setError(getString(R.string.option_error));
+            return;
+        }
+        optionInput.setText("");
+        render();
+    }
 
-				@Override
-				public void onItemClick(AdapterView<?> adapter, View v, final int position, long id)
-				{
-					InputMethodManager imm = (InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
-					imm.hideSoftInputFromWindow(getCurrentFocus().getWindowToken(), 0);
-					voteCount++;
-					if (vote.size() < (nameListArray.size() - 1))
-					{
-						final AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
-						builder.setTitle("Vote or Delete");
-						builder.setCancelable(true);
-						builder.setPositiveButton("Vote", new DialogInterface.OnClickListener() {
+    private void advance() {
+        if (!poll.started()) {
+            question = questionInput.getText().toString().trim();
+            if (question.isEmpty()) {
+                questionInput.setError(getString(R.string.question_error));
+                return;
+            }
+            if (poll.options().size() < 2) {
+                optionInput.setError(getString(R.string.minimum_options));
+                return;
+            }
+            int voters;
+            try { voters = Integer.parseInt(voterInput.getText().toString()); }
+            catch (NumberFormatException e) { voters = 0; }
+            if (voters < 1 || voters > 100) {
+                voterInput.setError(getString(R.string.voter_error));
+                return;
+            }
+            View focus = getCurrentFocus();
+            if (focus != null) {
+                ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
+                    .hideSoftInputFromWindow(focus.getWindowToken(), 0);
+                focus.clearFocus();
+            }
+            poll.start(voters);
+        } else if (!ready) {
+            ready = true;
+        } else {
+            int selected = choices.getCheckedItemPosition();
+            if (selected == ListView.INVALID_POSITION) {
+                Toast.makeText(this, R.string.choose, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            poll.vote(selected);
+            ready = false;
+            if (poll.complete()) {
+                Intent results = new Intent(this, ResultActivity.class);
+                results.putExtra(QUESTION, question);
+                results.putStringArrayListExtra(OPTIONS, new ArrayList<>(poll.options()));
+                results.putExtra(COUNTS, poll.counts());
+                startActivity(results);
+                finish();
+                return;
+            }
+        }
+        render();
+    }
 
-								public void onClick(DialogInterface dialog, int which)
-								{
-									Object listItem = nameList.getItemAtPosition(position);
-									vote.add(index, listItem.toString());
-									index++;	
-									dialog.dismiss();
-								}
-							});
+    private void render() {
+        boolean voting = poll.started();
+        setup.setVisibility(voting ? View.GONE : View.VISIBLE);
+        findViewById(R.id.cancelPoll).setVisibility(voting ? View.VISIBLE : View.GONE);
+        empty.setVisibility(!voting && poll.options().isEmpty() ? View.VISIBLE : View.GONE);
+        choices.setVisibility(!voting || ready ? View.VISIBLE : View.INVISIBLE);
+        choices.setChoiceMode(voting ? ListView.CHOICE_MODE_SINGLE : ListView.CHOICE_MODE_NONE);
+        choices.clearChoices();
+        choices.setAdapter(new ArrayAdapter<>(this, voting ? android.R.layout.simple_list_item_single_choice
+            : android.R.layout.simple_list_item_1, new ArrayList<>(poll.options())));
+        if (voting) {
+            String progress = getString(R.string.progress, poll.cast() + 1, poll.total());
+            status.setText(getString(R.string.voting_status, progress, ready ? question : getString(R.string.pass_phone)));
+        } else {
+            status.setText(R.string.setup_intro);
+        }
+        primary.setText(!voting ? R.string.start : ready ? R.string.cast : R.string.ready);
+    }
 
-						builder.setNegativeButton("Delete", new DialogInterface.OnClickListener() {
-
-								@Override
-								public void onClick(DialogInterface dialog, int which)
-								{
-									listAdapter.remove(listAdapter.getItem(position));
-									dialog.dismiss();
-								}
-							});
-						AlertDialog alert = builder.create();
-
-						alert.show();
-					}
-					if(vote.size() == (nameListArray.size() - 2)) {
-						final AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
-						builder.setTitle("Vote or Delete");
-						builder.setCancelable(true);
-						builder.setPositiveButton("Vote", new DialogInterface.OnClickListener() {
-
-								public void onClick(DialogInterface dialog, int which)
-								{
-									Object listItem = nameList.getItemAtPosition(position);
-									vote.add(index, listItem.toString());
-									index++;	
-									dialog.dismiss();
-									//edit.putStringSet("yourKey", set);
-									//edit.commit();
-									
-									Intent intent = new Intent(MainActivity.this, ResultActivity.class);
-									ArrayList<String> message = vote;
-									intent.putExtra(EXTRA_MESSAGE, message);
-									startActivity(intent);
-								}
-							});
-
-						builder.setNegativeButton("Delete", new DialogInterface.OnClickListener() {
-
-								@Override
-								public void onClick(DialogInterface dialog, int which)
-								{
-									listAdapter.remove(listAdapter.getItem(position));
-									dialog.dismiss();
-								}
-							});
-						AlertDialog alert = builder.create();
-
-						alert.show();
-						
-					}
-				};
-			});
-	}
-	@Override
-	public boolean onCreateOptionsMenu(Menu menu) { 
-		MenuInflater inflater = getMenuInflater(); 
-		inflater.inflate(R.menu.main_menu, menu); 
-		return true; 
-	}
-
-	public boolean onOptionsItemSelected(MenuItem item) { 
-		switch (item.getItemId()) { 
-			case R.id.help: 
-				Toast.makeText(this, "hey", Toast.LENGTH_LONG).show(); 
-				return true; 
-			default: 
-				return super.onOptionsItemSelected(item); 
-		} 
-	} 
+    private void discard() {
+        new AlertDialog.Builder(this).setTitle(R.string.cancel_poll)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.discard, (dialog, which) -> {
+                poll = new Poll();
+                ready = false;
+                render();
+            }).show();
+    }
 }
