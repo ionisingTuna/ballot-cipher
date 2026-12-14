@@ -1,26 +1,37 @@
 package com.irontuna.ballotcipher;
 
-import android.app.*;
-import android.content.*;
-import android.os.*;
-import android.widget.*;
-import java.util.*;
-import android.view.*;
-import android.view.View.*;
+import android.app.Activity;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.WindowManager;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.widget.TextView;
+import java.util.ArrayList;
 
-public class ResultActivity extends Activity
-{
-	@Override
-	public void onCreate(Bundle savedInstanceState){
-		super.onCreate(savedInstanceState);
-		setContentView(R.layout.results);	
-
-		Intent intent = getIntent();
-		ArrayList<String> vote = intent.getStringArrayListExtra(MainActivity.EXTRA_MESSAGE);
-		ArrayAdapter<String> listAdapter;
-		final ListView mainList = (ListView) findViewById( R.id.resultListView );	
-
-		listAdapter = new ArrayAdapter<String>(this, R.layout.simplerow, vote);
-		mainList.setAdapter( listAdapter );
-	}
+public class ResultActivity extends Activity {
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        ArrayList<String> options = getIntent().getStringArrayListExtra(MainActivity.OPTIONS);
+        int[] counts = getIntent().getIntArrayExtra(MainActivity.COUNTS);
+        if (options == null || counts == null || options.size() != counts.length) {
+            finish();
+            return;
+        }
+        setContentView(R.layout.results);
+        MainActivity.applyInsets(findViewById(R.id.root));
+        TextView question = findViewById(R.id.resultQuestion);
+        question.setText(getIntent().getStringExtra(MainActivity.QUESTION));
+        ArrayList<String> rows = new ArrayList<>();
+        for (int i = 0; i < counts.length; i++) {
+            rows.add(getString(R.string.result_row, options.get(i), counts[i]));
+        }
+        ListView results = findViewById(R.id.resultListView);
+        results.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, rows));
+        findViewById(R.id.newPoll).setOnClickListener(v -> {
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+        });
+    }
 }
