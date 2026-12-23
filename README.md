@@ -1,5 +1,7 @@
 # Ballot Cipher
 
+> Promo video: [Watch the 8 second promo](promo/promo.mp4)
+
 An offline, pass-the-phone Android prototype for casual polls. Write a question, add the choices, set the number of voters, then pass one device around. Each voter sees a fresh choice screen and the final screen shows totals only.
 
 The app has no server, network permission, voter accounts or vote history. Polls are not saved to app storage or backed up. In-progress polls are lost if Android ends the process. This is not encrypted, identity-verified, coercion-resistant or designed for real elections. Use it for low-stakes group decisions only.
