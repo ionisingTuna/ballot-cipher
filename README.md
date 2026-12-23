@@ -4,6 +4,18 @@ An offline, pass-the-phone Android prototype for casual polls. Write a question,
 
 The app has no server, network permission, voter accounts or vote history. Polls are not saved to app storage or backed up. In-progress polls are lost if Android ends the process. This is not encrypted, identity-verified, coercion-resistant or designed for real elections. Use it for low-stakes group decisions only.
 
+## Screenshots
+
+Set up a poll, cast a vote, then see the totals.
+
+<p>
+  <img src="./poll-setup.png" alt="Poll setup with three lunch choices and three voters" width="240">
+  <img src="./cast-a-vote.png" alt="First voter selecting Tacos from three choices" width="240">
+  <img src="./poll-results.png" alt="Results showing two votes for Tacos, one for Pizza and none for Falafel" width="240">
+</p>
+
+Captured from the app running in an Android emulator using a sample poll. Regular builds still block screenshots during polls and on the results screen.
+
 ## Build and check
 
 Use JDK 17 and install Android SDK Platform 36 and Build Tools 35.0.0 through Android Studio. Set `ANDROID_HOME` to the SDK path, or let Android Studio generate a local `local.properties` file. Run:
