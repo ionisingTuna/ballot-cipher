@@ -15,3 +15,25 @@ Use JDK 17 and install Android SDK Platform 36 and Build Tools 35.0.0 through An
 Install the debug APK at `app/build/outputs/apk/debug/app-debug.apk` on an Android 5.0 (API 21) or newer phone or emulator. On Windows, use `gradlew.bat`.
 
 The older Corona SDK prototype remains under `corona/ballot-cipher` for reference. It is not part of the Android build.
+
+## Code architecture
+
+```mermaid
+flowchart TD
+    Setup["MainActivity: enter question, choices and voter count"] --> Poll["Poll.java: validate choices and keep counts in memory"]
+    Vote["MainActivity: one choice per turn on the same device"] --> Poll
+    Poll -->|"When all votes are cast"| Results["ResultActivity: display aggregate counts"]
+    Results -->|"New poll"| Setup
+```
+
+This describes the Java Android app. The separate `corona/ballot-cipher` prototype is not in the Gradle build.
+
+## Local setup
+
+```mermaid
+flowchart TD
+    Repo["Clone this repository"] --> SDK["Install JDK 17, Android SDK 36 and Build Tools 35.0.0"]
+    SDK --> Gradle["Run the included Gradle wrapper"]
+    Gradle --> Verify["assembleDebug, lintDebug and testDebugUnitTest"]
+    Verify --> APK["Install the debug APK on Android API 21 or later"]
+```
