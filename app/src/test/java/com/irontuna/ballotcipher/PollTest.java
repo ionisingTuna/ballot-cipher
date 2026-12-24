@@ -40,4 +40,22 @@ public class PollTest {
         poll.vote(0);
         assertArrayEquals(new int[]{1, 0}, poll.counts());
     }
+    @Test public void closesEarlyOnlyOnceAtLeastOneVoteWasCast() {
+        Poll poll = new Poll();
+        poll.add("Tea");
+        poll.add("Coffee");
+        poll.start(4);
+        assertFalse(poll.canFinishEarly());
+        assertThrows(IllegalStateException.class, poll::finishEarly);
+        assertThrows(IllegalArgumentException.class, () -> poll.vote(-1));
+        assertEquals(0, poll.cast());
+        poll.vote(1);
+        assertTrue(poll.canFinishEarly());
+        poll.finishEarly();
+        assertTrue(poll.complete());
+        assertFalse(poll.canFinishEarly());
+        assertArrayEquals(new int[]{0, 1}, poll.counts());
+        assertThrows(IllegalStateException.class, () -> poll.vote(0));
+        assertThrows(IllegalStateException.class, poll::finishEarly);
+    }
 }
