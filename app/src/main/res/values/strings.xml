@@ -4,7 +4,7 @@
     <string name="question_hint">Poll question</string>
     <string name="option_hint">Add a choice</string>
     <string name="add">Add</string>
-    <string name="voters_hint">Number of voters</string>
+    <string name="voters_hint">Expected number of voters</string>
     <string name="start">Start voting</string>
     <string name="empty_options">Added choices will appear here. Tap a choice to remove it.</string>
     <string name="option_error">Enter a new choice (up to 20 different choices).</string>
@@ -24,4 +24,8 @@
     <string name="remove">Remove</string>
     <string name="cancel_poll">Discard this poll?</string>
     <string name="discard">Discard</string>
+    <string name="finish_early">Finish early</string>
+    <string name="finish_early_title">Close voting early?</string>
+    <string name="finish_early_message">%1$d of %2$d expected votes were cast. This ends voting and shows totals.</string>
+    <string name="show_results">Show results</string>
 </resources>

@@ -86,6 +86,7 @@ public class MainActivity extends Activity {
         });
         primary.setOnClickListener(v -> advance());
         findViewById(R.id.cancelPoll).setOnClickListener(v -> discard());
+        findViewById(R.id.finishEarly).setOnClickListener(v -> confirmFinishEarly());
         render();
     }
 
@@ -152,12 +153,7 @@ public class MainActivity extends Activity {
             poll.vote(selected);
             ready = false;
             if (poll.complete()) {
-                Intent results = new Intent(this, ResultActivity.class);
-                results.putExtra(QUESTION, question);
-                results.putStringArrayListExtra(OPTIONS, new ArrayList<>(poll.options()));
-                results.putExtra(COUNTS, poll.counts());
-                startActivity(results);
-                finish();
+                showResults();
                 return;
             }
         }
@@ -167,6 +163,7 @@ public class MainActivity extends Activity {
     private void render() {
         boolean voting = poll.started();
         setup.setVisibility(voting ? View.GONE : View.VISIBLE);
+        findViewById(R.id.finishEarly).setVisibility(!ready && poll.canFinishEarly() ? View.VISIBLE : View.GONE);
         findViewById(R.id.cancelPoll).setVisibility(voting ? View.VISIBLE : View.GONE);
         empty.setVisibility(!voting && poll.options().isEmpty() ? View.VISIBLE : View.GONE);
         choices.setVisibility(!voting || ready ? View.VISIBLE : View.INVISIBLE);
@@ -181,6 +178,26 @@ public class MainActivity extends Activity {
             status.setText(R.string.setup_intro);
         }
         primary.setText(!voting ? R.string.start : ready ? R.string.cast : R.string.ready);
+    }
+
+    private void confirmFinishEarly() {
+        if (ready || !poll.canFinishEarly()) return;
+        new AlertDialog.Builder(this).setTitle(R.string.finish_early_title)
+            .setMessage(getString(R.string.finish_early_message, poll.cast(), poll.total()))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.show_results, (dialog, which) -> {
+                poll.finishEarly();
+                showResults();
+            }).show();
+    }
+
+    private void showResults() {
+        Intent results = new Intent(this, ResultActivity.class);
+        results.putExtra(QUESTION, question);
+        results.putStringArrayListExtra(OPTIONS, new ArrayList<>(poll.options()));
+        results.putExtra(COUNTS, poll.counts());
+        startActivity(results);
+        finish();
     }
 
     private void discard() {

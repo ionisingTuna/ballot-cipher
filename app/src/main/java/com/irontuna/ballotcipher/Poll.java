@@ -9,12 +9,13 @@ final class Poll {
     private int[] counts;
     private int total;
     private int cast;
+    private boolean closed;
 
     List<String> options() { return Collections.unmodifiableList(options); }
     int total() { return total; }
     int cast() { return cast; }
     boolean started() { return counts != null; }
-    boolean complete() { return started() && cast == total; }
+    boolean complete() { return started() && (closed || cast == total); }
     int[] counts() { return counts.clone(); }
 
     boolean add(String raw) {
@@ -36,8 +37,16 @@ final class Poll {
         total = voters;
     }
 
+    boolean canFinishEarly() { return started() && !complete() && cast > 0; }
+
+    void finishEarly() {
+        if (!canFinishEarly()) throw new IllegalStateException("No open poll with votes");
+        closed = true;
+    }
+
     void vote(int option) {
         if (!started() || complete()) throw new IllegalStateException("Poll is not open");
+        if (option < 0 || option >= counts.length) throw new IllegalArgumentException("Invalid choice");
         counts[option]++;
         cast++;
     }
